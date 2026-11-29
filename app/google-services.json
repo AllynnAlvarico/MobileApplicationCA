@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "709184158510",
-    "project_id": "mobileapplicationca",
-    "storage_bucket": "mobileapplicationca.firebasestorage.app"
+    "project_number": "837105567971",
+    "project_id": "filament-inventory-f34cf",
+    "storage_bucket": "filament-inventory-f34cf.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:709184158510:android:8584d1bef1369b431c58bf",
+        "mobilesdk_app_id": "1:837105567971:android:2e2f268383bb51d4061dd6",
         "android_client_info": {
           "package_name": "alvarico.allynn"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyAEz0mBiJs15In6sQW3ip82ViQnan38t5w"
+          "current_key": "AIzaSyAXV2JzPPXHle1ga4Xs_Pb4vS5KW4x9MJM"
         }
       ],
       "services": {

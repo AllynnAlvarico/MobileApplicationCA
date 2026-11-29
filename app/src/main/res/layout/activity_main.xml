@@ -1,58 +1,93 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    tools:context=".MainActivity">
+    android:layout_height="match_parent">
 
     <TextView
         android:id="@+id/lblSignIn"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:text="Sign In"
-        android:textSize="28dp"
+        android:layout_marginStart="32dp"
+        android:layout_marginTop="32dp"
+        android:layout_marginEnd="32dp"
+        android:gravity="center"
+        android:text="@string/pocket_ledger"
+        android:textColor="?android:attr/textColorPrimary"
+        android:textSize="32sp"
         android:textStyle="bold"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.142"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.253" />
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/lblSignInSubtitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center"
+        android:text="@string/sign_in_to_your_demo_account"
+        android:textColor="?android:attr/textColorSecondary"
+        android:textSize="16sp"
+        app:layout_constraintStart_toStartOf="@id/lblSignIn"
+        app:layout_constraintEnd_toEndOf="@id/lblSignIn"
+        app:layout_constraintTop_toBottomOf="@id/lblSignIn" />
 
     <EditText
         android:id="@+id/txtEmail"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="40dp"
-        android:ems="10"
-        android:inputType="text"
-        android:text="Email Address"
-        android:textSize="18dp"
-        app:layout_constraintTop_toBottomOf="@+id/lblSignIn"
-        tools:layout_editor_absoluteX="46dp" />
+        android:layout_marginTop="32dp"
+        android:minHeight="56dp"
+        android:hint="@string/email_address"
+        android:inputType="textEmailAddress"
+        android:imeOptions="actionNext"
+        android:autofillHints="emailAddress"
+        android:textSize="16sp"
+        app:layout_constraintStart_toStartOf="@id/lblSignIn"
+        app:layout_constraintEnd_toEndOf="@id/lblSignIn"
+        app:layout_constraintTop_toBottomOf="@id/lblSignInSubtitle" />
 
     <EditText
         android:id="@+id/txtPassword"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
-        android:ems="10"
+        android:layout_marginTop="12dp"
+        android:minHeight="56dp"
+        android:hint="@string/password"
         android:inputType="textPassword"
-        android:textSize="18dp"
-        app:layout_constraintTop_toBottomOf="@+id/txtEmail"
-        tools:layout_editor_absoluteX="46dp" />
+        android:autofillHints="password"
+        android:textSize="16sp"
+        app:layout_constraintStart_toStartOf="@id/txtEmail"
+        app:layout_constraintEnd_toEndOf="@id/txtEmail"
+        app:layout_constraintTop_toBottomOf="@id/txtEmail" />
 
     <Button
         android:id="@+id/btnSignIn"
-        android:layout_width="170dp"
-        android:layout_height="51dp"
-        android:layout_marginTop="40dp"
-        android:text="Sign In"
-        android:textSize="22dp"
-        app:layout_constraintTop_toBottomOf="@+id/txtPassword"
-        tools:layout_editor_absoluteX="66dp" />
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:minHeight="52dp"
+        android:text="@string/sign_in"
+        android:textAllCaps="false"
+        android:textSize="16sp"
+        app:layout_constraintStart_toStartOf="@id/txtPassword"
+        app:layout_constraintEnd_toEndOf="@id/txtPassword"
+        app:layout_constraintTop_toBottomOf="@id/txtPassword" />
 
+    <Button
+        android:id="@+id/btnCreateAccount"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:minHeight="52dp"
+        android:text="@string/create_account"
+        android:textAllCaps="false"
+        android:textSize="15sp"
+        app:layout_constraintStart_toStartOf="@id/btnSignIn"
+        app:layout_constraintEnd_toEndOf="@id/btnSignIn"
+        app:layout_constraintTop_toBottomOf="@id/btnSignIn" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

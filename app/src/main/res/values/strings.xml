@@ -1,3 +1,9 @@
 <resources>
     <string name="app_name">MobileApplicationCA</string>
+    <string name="pocket_ledger">Pocket Ledger</string>
+    <string name="sign_in_to_your_demo_account">Sign in to your demo account</string>
+    <string name="email_address">Email address</string>
+    <string name="password">Password</string>
+    <string name="sign_in">Sign In</string>
+    <string name="create_account">Create Account</string>
 </resources>
