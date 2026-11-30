@@ -21,6 +21,7 @@ import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.GetTokenResult;
 
 import alvarico.allynn.api.FilamentApi;
+import alvarico.allynn.entity.StockItemObjectInput;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -32,7 +33,7 @@ public class MainActivity extends AppCompatActivity {
     private String email;
     private String password;
 
-    private FilamentApi api = new FilamentApi();
+    private FilamentApi api;
 
     public MainActivity(){
 
@@ -61,6 +62,8 @@ public class MainActivity extends AppCompatActivity {
 
     public void componentInit(){
         this.auth = FirebaseAuth.getInstance();
+
+        api = new FilamentApi(this);
 
         this.editTextEmail = findViewById(R.id.txtEmail);
         this.editTextPassword = findViewById(R.id.txtPassword);
@@ -92,7 +95,7 @@ public class MainActivity extends AppCompatActivity {
 
                     if (task.isSuccessful()) {
                         setContentView(R.layout.activity_dashboard);
-                        testStockApi();
+                        stockApi();
                     } else {
                         toast("Sign-in failed. Check your credentials and try again.").show();
                     }
@@ -111,8 +114,11 @@ public class MainActivity extends AppCompatActivity {
         return "Clicked : " + btn.getText();
     }
 
-    private void testStockApi() {
+    private void stockApi() {
         FirebaseUser user = auth.getCurrentUser();
+        String idToken;
+
+        StockItemObjectInput sioi = new StockItemObjectInput("Elegoo", "PLA", "Basic", 1000, "Black", "Reorder");
 
         if (user == null) {
             System.out.println("StockApiTest: No signed-in user");
@@ -134,8 +140,22 @@ public class MainActivity extends AppCompatActivity {
                             System.out.println("StockApiTest: Firebase ID token was empty");
                             return;
                         }
+//                        sioi.buildObject("Elegoo", "PLA", "Basic", 1000, "Black", "Reorder");
+//                        System.out.println("Adding Data");
+                        api.addStock(idToken, sioi);
+//                        System.out.println("Fetching Stocks");
+//                        api.fetchStock(idToken);
+////                        sioi.buildObject("Bambu", "PLA", "Matte", 1000, "White", "AVAILABLE");
+//                        api.addTestStock(idToken, new StockItemObjectInput("Bambu", "PLA", "Matte", 1000, "White", "AVAILABLE"));
+//                        System.out.println("Fetching Stocks");
+//                        api.fetchStock(idToken);
+//                        System.out.println("Deleting Object");
+//                        api.deleteStock(idToken, "vmKfOQhft6UUIjupSHVX");
+//                        System.out.println("Delete Object Done");
+//                        System.out.println("Fetching Stocks");
 
-                        api.getAllStock(MainActivity.this, idToken);
+//                        api.updateStockStatus(idToken, "Xs9puyzcwnr4zIcgEFty", "AVAILABLE");
+                        api.fetchStock(idToken);
                     }
                 });
     }

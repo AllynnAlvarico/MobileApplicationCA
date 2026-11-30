@@ -1,8 +1,5 @@
 package alvarico.allynn.api;
 
-import java.util.HashMap;
-import java.util.Map;
-
 import android.content.Context;
 
 import com.android.volley.Request;
@@ -12,34 +9,55 @@ import com.android.volley.VolleyError;
 import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import alvarico.allynn.api.parser.StockParser;
+import alvarico.allynn.entity.StockItem;
+import alvarico.allynn.entity.StockItemObjectInput;
+
 public class FilamentApi {
 
-    private String url = "https://filament-api.onrender.com/api";
+    private static final String STOCK_URL =
+            "https://filament-api.onrender.com/api/stock";
 
-    public FilamentApi(){}
+    private final RequestQueue requestQueue;
 
-    public void getAllStock(Context context, String idToken) {
-        String urlStock = url + "/stock";
-        RequestQueue queue = Volley.newRequestQueue(context);
+    public FilamentApi(Context context) {
+        requestQueue = Volley.newRequestQueue(context.getApplicationContext());
+    }
 
-        StringRequest request = new StringRequest(Request.Method.GET, urlStock,
+    public void fetchStock(final String idToken) {
+        StringRequest request = new StringRequest(
+                Request.Method.GET,
+                STOCK_URL,
                 new Response.Listener<String>() {
                     @Override
                     public void onResponse(String response) {
-                        System.out.println("StockApiTest: " + response);
-                    }
-                },
-                new Response.ErrorListener() {
-                    @Override
-                    public void onErrorResponse(VolleyError error) {
-                        if (error.networkResponse != null) {
-                            System.out.println("StockApiTest: HTTP " + error.networkResponse.statusCode);
-                        } else {
-                            System.out.println("StockApiTest: No HTTP response: "
-                                    + error.getClass().getSimpleName());
+                        try {
+                            List<StockItem> items = StockParser.parse(response);
+
+                            System.out.println("StockApiTest: Parsed "
+                                    + items.size() + " item(s)");
+
+                            for (StockItem item : items) {
+                                System.out.println("StockApiTest: "
+                                        + item.getId() + " | "
+                                        + item.getName() + " | "
+                                        + item.getStatus());
+                            }
+                        } catch (JSONException e) {
+                            System.out.println(
+                                    "StockApiTest: Could not parse stock response");
                         }
                     }
-                }
+                },
+                stockErrorListener("Fetch")
         ) {
             @Override
             public Map<String, String> getHeaders() {
@@ -49,6 +67,158 @@ public class FilamentApi {
             }
         };
 
-        queue.add(request);
+        request.setShouldCache(false);
+        requestQueue.add(request);
+    }
+
+    public void addStock(final String idToken, StockItemObjectInput sioi) {
+        JSONObject body = new JSONObject();
+
+        try {
+            body.put("brand", sioi.getBrand());
+            body.put("material", sioi.getMaterial());
+            body.put("type", sioi.getType());
+            body.put("weight", sioi.getWeight()); // grams
+            body.put("colour", sioi.getColor());
+            body.put("status", sioi.getStatus());
+        } catch (JSONException e) {
+            System.out.println("StockApiTest: Could not build test item");
+            return;
+        }
+
+        final byte[] requestBody = body.toString().getBytes(StandardCharsets.UTF_8);
+        StringRequest request = request(idToken, requestBody);
+
+        request.setShouldCache(false);
+        requestQueue.add(request);
+    }
+
+    public void updateStockStatus(final String idToken, final String stockId, String status) {
+        String url = STOCK_URL + "/" + stockId;
+
+        JSONObject body = new JSONObject();
+
+        try {
+            body.put("status", status);
+        } catch (JSONException e) {
+            System.out.println("StockApi: Could not build update request");
+            return;
+        }
+
+        final byte[] requestBody = body.toString().getBytes(StandardCharsets.UTF_8);
+
+        StringRequest request = new StringRequest(
+                Request.Method.PATCH,
+                url,
+                new Response.Listener<String>() {
+                    @Override
+                    public void onResponse(String response) {
+                        try {
+                            JSONObject updated = new JSONObject(response);
+                            System.out.println("StockApi: Updated "
+                                    + updated.getString("id") + " | "
+                                    + updated.getString("status"));
+                        } catch (JSONException e) {
+                            System.out.println("StockApi: Update succeeded, but could not read the response");
+                        }
+                    }
+                },
+                stockErrorListener("Update")
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                Map<String, String> headers = new HashMap<>();
+                headers.put("Authorization", "Bearer " + idToken);
+                return headers;
+            }
+            @Override
+            public byte[] getBody() {
+                return requestBody;
+            }
+            @Override
+            public String getBodyContentType() {
+                return "application/json; charset=UTF-8";
+            }
+        };
+
+        request.setShouldCache(false);
+        requestQueue.add(request);
+    }
+
+    public void deleteStock(final String idToken, final String stockId) {
+        String url = STOCK_URL + "/" + android.net.Uri.encode(stockId);
+
+        StringRequest request = new StringRequest(
+                Request.Method.DELETE,
+                url,
+                new Response.Listener<String>() {
+                    @Override
+                    public void onResponse(String response) {
+                        System.out.println("StockApi: Delete succeeded for " + stockId);
+                    }
+                },
+                stockErrorListener("Delete")
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                Map<String, String> headers = new HashMap<>();
+                headers.put("Authorization", "Bearer " + idToken);
+                return headers;
+            }
+        };
+
+        request.setShouldCache(false);
+        requestQueue.add(request);
+    }
+
+    private Response.ErrorListener stockErrorListener(final String operation) {
+        return new Response.ErrorListener() {
+            @Override
+            public void onErrorResponse(VolleyError error) {
+                if (error.networkResponse != null) {
+                    System.out.println("StockApi: " + operation
+                            + " failed, HTTP " + error.networkResponse.statusCode);
+                } else {
+                    System.out.println("StockApi: " + operation
+                            + " failed: " + error.getClass().getSimpleName());
+                }
+            }
+        };
+    }
+
+    public StringRequest request(final String idToken, byte[] requestBody) {
+        return new StringRequest(Request.Method.POST, STOCK_URL,
+                new Response.Listener<String>() {
+                    @Override
+                    public void onResponse(String response) {
+                        try {
+                            JSONObject created = new JSONObject(response);
+                            System.out.println("StockApi: Created ID "
+                                    + created.getString("id"));
+                        } catch (JSONException e) {
+                            System.out.println(
+                                    "StockApi: POST succeeded, but could not read the ID");
+                        }
+                    }
+                },
+                stockErrorListener("Add")
+        ) {
+            @Override
+            public Map<String, String> getHeaders() {
+                Map<String, String> headers = new HashMap<>();
+                headers.put("Authorization", "Bearer " + idToken);
+                return headers;
+            }
+
+            @Override
+            public byte[] getBody() {
+                return requestBody;
+            }
+
+            @Override
+            public String getBodyContentType() {
+                return "application/json; charset=UTF-8";
+            }
+        };
     }
 }
