@@ -156,6 +156,8 @@ public class MainActivity extends AppCompatActivity {
 
 //                        api.updateStockStatus(idToken, "Xs9puyzcwnr4zIcgEFty", "AVAILABLE");
                         api.fetchStock(idToken);
+
+                        api.getItems().forEach(e -> System.out.println(e.toString()));
                     }
                 });
     }

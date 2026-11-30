@@ -27,6 +27,7 @@ public class FilamentApi {
             "https://filament-api.onrender.com/api/stock";
 
     private final RequestQueue requestQueue;
+    private List<StockItem> items;
 
     public FilamentApi(Context context) {
         requestQueue = Volley.newRequestQueue(context.getApplicationContext());
@@ -40,7 +41,7 @@ public class FilamentApi {
                     @Override
                     public void onResponse(String response) {
                         try {
-                            List<StockItem> items = StockParser.parse(response);
+                            items = StockParser.parse(response);
 
                             System.out.println("StockApiTest: Parsed "
                                     + items.size() + " item(s)");
@@ -169,6 +170,10 @@ public class FilamentApi {
 
         request.setShouldCache(false);
         requestQueue.add(request);
+    }
+
+    public List<StockItem> getItems(){
+        return this.items;
     }
 
     private Response.ErrorListener stockErrorListener(final String operation) {
