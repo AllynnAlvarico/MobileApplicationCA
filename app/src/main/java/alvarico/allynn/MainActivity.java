@@ -1,31 +1,54 @@
 package alvarico.allynn;
 
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.firebase.auth.FirebaseAuth;
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.auth.AuthResult;
-import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.auth.GetTokenResult;
+
+import alvarico.allynn.api.FilamentApi;
 
 public class MainActivity extends AppCompatActivity {
 
-    EditText editTextEmail;
-    EditText editTextPassword;
-    Button btnSignIn;
-    FirebaseAuth auth;
+    private EditText editTextEmail;
+    private EditText editTextPassword;
+    private Button btnSignIn;
+    private FirebaseAuth auth;
+
+    private String email;
+    private String password;
+
+    private FilamentApi api = new FilamentApi();
+
+    public MainActivity(){
+
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        appInitialise();
+
+        componentInit();
+        System.out.println(signInButton(btnSignIn));
+
+    }
+
+    public void appInitialise(){
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
 
@@ -34,22 +57,20 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
             return insets;
         });
+    }
 
-        auth = FirebaseAuth.getInstance();
+    public void componentInit(){
+        this.auth = FirebaseAuth.getInstance();
 
-        editTextEmail = findViewById(R.id.txtEmail);
-        editTextPassword = findViewById(R.id.txtPassword);
-        btnSignIn = findViewById(R.id.btnSignIn);
+        this.editTextEmail = findViewById(R.id.txtEmail);
+        this.editTextPassword = findViewById(R.id.txtPassword);
+        this.btnSignIn = findViewById(R.id.btnSignIn);
 
-        findViewById(R.id.btnSignIn).setOnClickListener(v -> {
-            signIn();
-            toast("Success");
-        });
     }
 
     public void signIn(){
-        String email = editTextEmail.getText().toString().trim();
-        String password = editTextPassword.getText().toString();
+        this.email = editTextEmail.getText().toString().trim();
+        this.password = editTextPassword.getText().toString();
 
         if (email.isEmpty() || password.isEmpty()) {
             toast("Enter your email and password.").show();
@@ -71,12 +92,52 @@ public class MainActivity extends AppCompatActivity {
 
                     if (task.isSuccessful()) {
                         setContentView(R.layout.activity_dashboard);
+                        testStockApi();
                     } else {
                         toast("Sign-in failed. Check your credentials and try again.").show();
                     }
                 });
         System.out.println("End Block");
+    }
 
+    public String signInButton(Button btn) {
+        btn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                signIn();
+                toast("Success");
+            }
+        });
+        return "Clicked : " + btn.getText();
+    }
+
+    private void testStockApi() {
+        FirebaseUser user = auth.getCurrentUser();
+
+        if (user == null) {
+            System.out.println("StockApiTest: No signed-in user");
+            return;
+        }
+
+        user.getIdToken(false)
+                .addOnCompleteListener(this, new OnCompleteListener<GetTokenResult>() {
+                    @Override
+                    public void onComplete(Task<GetTokenResult> task) {
+                        if (!task.isSuccessful() || task.getResult() == null) {
+                            System.out.println("StockApiTest: Could not get Firebase ID token");
+                            return;
+                        }
+
+                        String idToken = task.getResult().getToken();
+
+                        if (idToken == null || idToken.isEmpty()) {
+                            System.out.println("StockApiTest: Firebase ID token was empty");
+                            return;
+                        }
+
+                        api.getAllStock(MainActivity.this, idToken);
+                    }
+                });
     }
 
     public Toast toast(String message){
