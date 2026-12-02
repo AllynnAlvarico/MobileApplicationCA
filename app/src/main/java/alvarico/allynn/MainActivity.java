@@ -13,6 +13,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.android.volley.Response;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
@@ -20,7 +21,10 @@ import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.GetTokenResult;
 
+import java.util.List;
+
 import alvarico.allynn.api.FilamentApi;
+import alvarico.allynn.entity.StockItem;
 import alvarico.allynn.entity.StockItemObjectInput;
 
 public class MainActivity extends AppCompatActivity {
@@ -32,6 +36,8 @@ public class MainActivity extends AppCompatActivity {
 
     private String email;
     private String password;
+
+    List<StockItem> items;
 
     private FilamentApi api;
 
@@ -141,7 +147,7 @@ public class MainActivity extends AppCompatActivity {
                             return;
                         }
 //                        sioi.buildObject("Elegoo", "PLA", "Basic", 1000, "Black", "Reorder");
-//                        System.out.println("Adding Data");
+                        System.out.println("Adding Data");
                         api.addStock(idToken, sioi);
 //                        System.out.println("Fetching Stocks");
 //                        api.fetchStock(idToken);
@@ -155,9 +161,24 @@ public class MainActivity extends AppCompatActivity {
 //                        System.out.println("Fetching Stocks");
 
 //                        api.updateStockStatus(idToken, "Xs9puyzcwnr4zIcgEFty", "AVAILABLE");
-                        api.fetchStock(idToken);
+//                        api.fetchStock(idToken);
 
-                        api.getItems().forEach(e -> System.out.println(e.toString()));
+
+                        api.fetchStock(idToken, new Response.Listener<List<StockItem>>() {
+                            @Override
+                            public void onResponse(List<StockItem> fetchedItems) {
+                                MainActivity.this.items = fetchedItems;
+
+                                for (StockItem item : fetchedItems) {
+                                    System.out.println("MainActivity: "
+                                            + item.getId() + " | "
+                                            + item.getName() + " | "
+                                            + item.getStatus());
+                                }
+                                System.out.println("MainActivity -> fetchStock: Finished method");
+                            }
+                        });
+//                        api.getItems().forEach(e -> System.out.println(e.toString()));
                     }
                 });
     }

@@ -24,7 +24,7 @@ import alvarico.allynn.entity.StockItemObjectInput;
 public class FilamentApi {
 
     private static final String STOCK_URL =
-            "https://filament-api.onrender.com/api/stock";
+            "https://filament-api-3ugw.onrender.com/api/stock";
 
     private final RequestQueue requestQueue;
     private List<StockItem> items;
@@ -33,7 +33,8 @@ public class FilamentApi {
         requestQueue = Volley.newRequestQueue(context.getApplicationContext());
     }
 
-    public void fetchStock(final String idToken) {
+    public void fetchStock(final String idToken, final Response.Listener<List<StockItem>> resultListener) {
+
         StringRequest request = new StringRequest(
                 Request.Method.GET,
                 STOCK_URL,
@@ -42,19 +43,20 @@ public class FilamentApi {
                     public void onResponse(String response) {
                         try {
                             items = StockParser.parse(response);
+                            resultListener.onResponse(items);
 
-                            System.out.println("StockApiTest: Parsed "
+                            System.out.println("FilamentApi -> fetchStock: Parsed "
                                     + items.size() + " item(s)");
 
                             for (StockItem item : items) {
-                                System.out.println("StockApiTest: "
+                                System.out.println("FilamentApi -> fetchStock: "
                                         + item.getId() + " | "
                                         + item.getName() + " | "
                                         + item.getStatus());
                             }
                         } catch (JSONException e) {
                             System.out.println(
-                                    "StockApiTest: Could not parse stock response");
+                                    "FilamentApi -> fetchStock: Could not parse stock response");
                         }
                     }
                 },
@@ -83,7 +85,7 @@ public class FilamentApi {
             body.put("colour", sioi.getColor());
             body.put("status", sioi.getStatus());
         } catch (JSONException e) {
-            System.out.println("StockApiTest: Could not build test item");
+            System.out.println("FilamentApi -> addStock:: Could not build test item");
             return;
         }
 
@@ -102,7 +104,7 @@ public class FilamentApi {
         try {
             body.put("status", status);
         } catch (JSONException e) {
-            System.out.println("StockApi: Could not build update request");
+            System.out.println("FilamentApi -> updateStockStatus: Could not build update request");
             return;
         }
 
@@ -116,11 +118,11 @@ public class FilamentApi {
                     public void onResponse(String response) {
                         try {
                             JSONObject updated = new JSONObject(response);
-                            System.out.println("StockApi: Updated "
+                            System.out.println("FilamentApi -> updateStockStatus: Updated "
                                     + updated.getString("id") + " | "
                                     + updated.getString("status"));
                         } catch (JSONException e) {
-                            System.out.println("StockApi: Update succeeded, but could not read the response");
+                            System.out.println("FilamentApi -> updateStockStatus: Update succeeded, but could not read the response");
                         }
                     }
                 },
@@ -147,7 +149,7 @@ public class FilamentApi {
     }
 
     public void deleteStock(final String idToken, final String stockId) {
-        String url = STOCK_URL + "/" + android.net.Uri.encode(stockId);
+        String url = STOCK_URL + "/" +stockId;
 
         StringRequest request = new StringRequest(
                 Request.Method.DELETE,
@@ -155,7 +157,7 @@ public class FilamentApi {
                 new Response.Listener<String>() {
                     @Override
                     public void onResponse(String response) {
-                        System.out.println("StockApi: Delete succeeded for " + stockId);
+                        System.out.println("FilamentApi -> deleteStock: Delete succeeded for " + stockId);
                     }
                 },
                 stockErrorListener("Delete")
@@ -170,10 +172,6 @@ public class FilamentApi {
 
         request.setShouldCache(false);
         requestQueue.add(request);
-    }
-
-    public List<StockItem> getItems(){
-        return this.items;
     }
 
     private Response.ErrorListener stockErrorListener(final String operation) {
