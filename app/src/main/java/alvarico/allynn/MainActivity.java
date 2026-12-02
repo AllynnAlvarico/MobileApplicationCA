@@ -17,15 +17,19 @@ import com.android.volley.Response;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
-import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.GetTokenResult;
 
 import java.util.List;
 
 import alvarico.allynn.api.FilamentApi;
+import alvarico.allynn.entity.enums.FilamentTypes;
+import alvarico.allynn.entity.enums.FilamentVariant;
+import alvarico.allynn.entity.enums.Status;
 import alvarico.allynn.entity.StockItem;
 import alvarico.allynn.entity.StockItemObjectInput;
+import alvarico.allynn.entity.enums.abs.ABSVariant;
+import alvarico.allynn.entity.enums.pla.PLAVariant;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -124,10 +128,12 @@ public class MainActivity extends AppCompatActivity {
         FirebaseUser user = auth.getCurrentUser();
         String idToken;
 
-        StockItemObjectInput sioi = new StockItemObjectInput("Elegoo", "PLA", "Basic", 1000, "Black", "Reorder");
+//        StockItemObjectInput sioi = new StockItemObjectInput("Elegoo", "PLA", "Basic", 1000, "Black", "Reorder");
+//        StockItemObjectInput sioi = addStockItem("SUNLU", "PLA", "Basis", 1000, "Black", Status.AVAILABLE);
+        StockItemObjectInput sioi = addStockItem("SUNLU", ABSVariant.PLUS, 1000, "Black", Status.AVAILABLE);
 
         if (user == null) {
-            System.out.println("StockApiTest: No signed-in user");
+            System.out.println("StockApi: No signed-in user");
             return;
         }
 
@@ -136,19 +142,19 @@ public class MainActivity extends AppCompatActivity {
                     @Override
                     public void onComplete(Task<GetTokenResult> task) {
                         if (!task.isSuccessful() || task.getResult() == null) {
-                            System.out.println("StockApiTest: Could not get Firebase ID token");
+                            System.out.println("StockApi: Could not get Firebase ID token");
                             return;
                         }
 
                         String idToken = task.getResult().getToken();
 
                         if (idToken == null || idToken.isEmpty()) {
-                            System.out.println("StockApiTest: Firebase ID token was empty");
+                            System.out.println("StockApi: Firebase ID token was empty");
                             return;
                         }
 //                        sioi.buildObject("Elegoo", "PLA", "Basic", 1000, "Black", "Reorder");
-                        System.out.println("Adding Data");
-                        api.addStock(idToken, sioi);
+//                        System.out.println("Adding Data");
+//                        api.addStock(idToken, sioi);
 //                        System.out.println("Fetching Stocks");
 //                        api.fetchStock(idToken);
 ////                        sioi.buildObject("Bambu", "PLA", "Matte", 1000, "White", "AVAILABLE");
@@ -181,6 +187,11 @@ public class MainActivity extends AppCompatActivity {
 //                        api.getItems().forEach(e -> System.out.println(e.toString()));
                     }
                 });
+    }
+
+    public StockItemObjectInput addStockItem(String brand, FilamentVariant variant, int weight, String color, Status status){
+        System.out.println("Adding Data");
+        return new StockItemObjectInput(brand, variant.getMaterial(), variant.getVariantValue(), weight, color, status.toString());
     }
 
     public Toast toast(String message){
