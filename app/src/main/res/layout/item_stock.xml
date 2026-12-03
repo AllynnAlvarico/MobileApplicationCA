@@ -8,36 +8,50 @@
     android:padding="16dp">
 
     <TextView
-        android:id="@+id/txtStockName"
+        android:id="@+id/txtItemStockName"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginEnd="12dp"
         android:textSize="16sp"
         android:textStyle="bold"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toStartOf="@id/btnEditStock"
+        app:layout_constraintEnd_toStartOf="@id/stockActions"
         app:layout_constraintTop_toTopOf="parent"
-        tools:text="Elegoo TPU 75A 1 kg Black Refill" />
+        tools:text="Bambulab TPU 95A 1 kg Red Refill" />
 
     <TextView
-        android:id="@+id/txtStockStatus"
+        android:id="@+id/txtItemStockStatus"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:textSize="14sp"
-        app:layout_constraintStart_toStartOf="@id/txtStockName"
-        app:layout_constraintEnd_toEndOf="@id/txtStockName"
-        app:layout_constraintTop_toBottomOf="@id/txtStockName"
+        app:layout_constraintStart_toStartOf="@id/txtItemStockName"
+        app:layout_constraintEnd_toEndOf="@id/txtItemStockName"
+        app:layout_constraintTop_toBottomOf="@id/txtItemStockName"
         tools:text="AVAILABLE" />
 
-    <Button
-        android:id="@+id/btnEditStock"
+    <LinearLayout
+        android:id="@+id/stockActions"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="@string/edit_stock_button"
-        android:textAllCaps="false"
-        app:layout_constraintEnd_toEndOf="parent"
+        android:orientation="vertical"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent" />
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <Button
+            android:id="@+id/btnEditStock"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/edit_stock_button"
+            android:textAllCaps="false" />
+
+        <Button
+            android:id="@+id/btnDeleteStock"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Delete"
+            android:textAllCaps="false" />
+
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

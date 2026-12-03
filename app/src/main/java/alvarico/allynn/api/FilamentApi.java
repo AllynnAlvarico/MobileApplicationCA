@@ -45,15 +45,15 @@ public class FilamentApi {
                             items = StockParser.parse(response);
                             resultListener.onResponse(items);
 
-                            System.out.println("FilamentApi -> fetchStock: Parsed "
-                                    + items.size() + " item(s)");
-
-                            for (StockItem item : items) {
-                                System.out.println("FilamentApi -> fetchStock: "
-                                        + item.getId() + " | "
-                                        + item.getName() + " | "
-                                        + item.getStatus());
-                            }
+//                            System.out.println("FilamentApi -> fetchStock: Parsed "
+//                                    + items.size() + " item(s)");
+//
+//                            for (StockItem item : items) {
+//                                System.out.println("FilamentApi -> fetchStock: "
+//                                        + item.getId() + " | "
+//                                        + item.getName() + " | "
+//                                        + item.getStatus());
+//                            }
                         } catch (JSONException e) {
                             System.out.println(
                                     "FilamentApi -> fetchStock: Could not parse stock response");
@@ -74,14 +74,14 @@ public class FilamentApi {
         requestQueue.add(request);
     }
 
-    public void addStock(final String idToken, StockItemObjectInput sioi) {
+    public void addStock(final String idToken, StockItemObjectInput sioi,  final Response.Listener<String> onAdded) {
         JSONObject body = new JSONObject();
 
         try {
             body.put("brand", sioi.getBrand());
             body.put("material", sioi.getMaterial());
             body.put("type", sioi.getType());
-            body.put("weight", sioi.getWeight()); // grams
+            body.put("weight", sioi.getWeight()); // this is in grams
             body.put("colour", sioi.getColor());
             body.put("status", sioi.getStatus());
         } catch (JSONException e) {
@@ -90,13 +90,13 @@ public class FilamentApi {
         }
 
         final byte[] requestBody = body.toString().getBytes(StandardCharsets.UTF_8);
-        StringRequest request = request(idToken, requestBody);
+        StringRequest request = request(idToken, requestBody, onAdded);
 
         request.setShouldCache(false);
         requestQueue.add(request);
     }
 
-    public void updateStockStatus(final String idToken, final String stockId, String status) {
+    public void updateStockStatus(final String idToken, final String stockId, String status,final Response.Listener<String> onUpdated, final Response.ErrorListener onError) {
         String url = STOCK_URL + "/" + stockId;
 
         JSONObject body = new JSONObject();
@@ -105,6 +105,7 @@ public class FilamentApi {
             body.put("status", status);
         } catch (JSONException e) {
             System.out.println("FilamentApi -> updateStockStatus: Could not build update request");
+            onError.onErrorResponse(new VolleyError(e));
             return;
         }
 
@@ -189,7 +190,7 @@ public class FilamentApi {
         };
     }
 
-    public StringRequest request(final String idToken, byte[] requestBody) {
+    public StringRequest request(final String idToken, byte[] requestBody, final Response.Listener<String> onAdded) {
         return new StringRequest(Request.Method.POST, STOCK_URL,
                 new Response.Listener<String>() {
                     @Override
@@ -202,6 +203,7 @@ public class FilamentApi {
                             System.out.println(
                                     "StockApi: POST succeeded, but could not read the ID");
                         }
+                        onAdded.onResponse(response);
                     }
                 },
                 stockErrorListener("Add")

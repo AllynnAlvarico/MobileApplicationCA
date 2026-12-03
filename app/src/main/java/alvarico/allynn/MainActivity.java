@@ -6,6 +6,9 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
 
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -14,6 +17,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.android.volley.Response;
+import com.android.volley.VolleyError;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
@@ -23,13 +27,15 @@ import com.google.firebase.auth.GetTokenResult;
 import java.util.List;
 
 import alvarico.allynn.api.FilamentApi;
-import alvarico.allynn.entity.enums.FilamentTypes;
+import alvarico.allynn.entity.StockAdapter;
 import alvarico.allynn.entity.enums.FilamentVariant;
 import alvarico.allynn.entity.enums.Status;
 import alvarico.allynn.entity.StockItem;
 import alvarico.allynn.entity.StockItemObjectInput;
 import alvarico.allynn.entity.enums.abs.ABSVariant;
 import alvarico.allynn.entity.enums.pla.PLAVariant;
+import alvarico.allynn.entity.enums.tpu.TPUVariant;
+import alvarico.allynn.listener.OnEditClickListener;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -130,7 +136,6 @@ public class MainActivity extends AppCompatActivity {
 
 //        StockItemObjectInput sioi = new StockItemObjectInput("Elegoo", "PLA", "Basic", 1000, "Black", "Reorder");
 //        StockItemObjectInput sioi = addStockItem("SUNLU", "PLA", "Basis", 1000, "Black", Status.AVAILABLE);
-        StockItemObjectInput sioi = addStockItem("SUNLU", ABSVariant.PLUS, 1000, "Black", Status.AVAILABLE);
 
         if (user == null) {
             System.out.println("StockApi: No signed-in user");
@@ -168,30 +173,91 @@ public class MainActivity extends AppCompatActivity {
 
 //                        api.updateStockStatus(idToken, "Xs9puyzcwnr4zIcgEFty", "AVAILABLE");
 //                        api.fetchStock(idToken);
-
-
-                        api.fetchStock(idToken, new Response.Listener<List<StockItem>>() {
-                            @Override
-                            public void onResponse(List<StockItem> fetchedItems) {
-                                MainActivity.this.items = fetchedItems;
-
-                                for (StockItem item : fetchedItems) {
-                                    System.out.println("MainActivity: "
-                                            + item.getId() + " | "
-                                            + item.getName() + " | "
-                                            + item.getStatus());
-                                }
-                                System.out.println("MainActivity -> fetchStock: Finished method");
-                            }
-                        });
-//                        api.getItems().forEach(e -> System.out.println(e.toString()));
+//                        addStockItem(idToken, "Elegoo", PLAVariant.GLOW, 1000, "Blue", Status.AVAILABLE);
+                        getStockItems(idToken);
                     }
                 });
     }
 
-    public StockItemObjectInput addStockItem(String brand, FilamentVariant variant, int weight, String color, Status status){
+    public void getStockItems(String idToken) {
+        System.out.println("MainActivity -> getStockItems: Called method");
+        RecyclerView recyclerStock = findViewById(R.id.recyclerStock);
+        recyclerStock.setLayoutManager(new LinearLayoutManager(this));
+        api.fetchStock(idToken, new Response.Listener<List<StockItem>>() {
+            @Override
+            public void onResponse(List<StockItem> fetchedItems) {
+                MainActivity.this.items = fetchedItems;
+
+//                for (StockItem item : fetchedItems) {
+//                    System.out.println("MainActivity: "
+//                            + item.getId() + " | "
+//                            + item.getName() + " | "
+//                            + item.getStatus());
+//                }
+//                recyclerStock.setAdapter(new StockAdapter(fetchedItems));
+                StockAdapter adapter = new StockAdapter(fetchedItems, new OnEditClickListener() {
+                            @Override
+                            public void onEditClick(StockItem item) {
+                                System.out.println("MainActivity -> onEditClick: Line 200");
+                                editStockItem(idToken, item);
+//                                toast("Edit received: " + item.getName()).show();
+                            }
+                        }
+                );
+
+                recyclerStock.setAdapter(adapter);
+                System.out.println("MainActivity -> getStockItems: Finished method");
+            }
+        });
+    }
+
+    private void editStockItem(final String idToken, StockItem item) {
+        String currentStatus = item.getStatus();
+        String newStatus;
+
+        // Decide what the tapped item's new status should be.
+        if ("AVAILABLE".equals(currentStatus)) {
+            newStatus = "Reorder";
+        } else if ("Reorder".equals(currentStatus)) {
+            newStatus = "AVAILABLE";
+        } else {
+            toast("Cannot edit this item's status.").show();
+            return;
+        }
+
+        // Save by ID, so only the tapped record changes.
+        api.updateStockStatus(
+                idToken,
+                item.getId(),
+                newStatus,
+                new Response.Listener<String>() {
+                    @Override
+                    public void onResponse(String response) {
+                        // Reload the list after the save succeeds.
+                        getStockItems(idToken);
+                    }
+                },
+                new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+                        toast("Could not update stock status.").show();
+                    }
+                }
+        );
+    }
+
+
+
+    public void addStockItem(String idToken, String brand, FilamentVariant variant, int weight, String color, Status status){
         System.out.println("Adding Data");
-        return new StockItemObjectInput(brand, variant.getMaterial(), variant.getVariantValue(), weight, color, status.toString());
+        StockItemObjectInput newItem = new StockItemObjectInput(brand, variant.getMaterial(), variant.getVariantValue(), weight, color, status.toString()
+        );
+        api.addStock(idToken, newItem, new Response.Listener<String>() {
+            @Override
+            public void onResponse(String response) {
+                getStockItems(idToken);
+            }
+        });
     }
 
     public Toast toast(String message){
