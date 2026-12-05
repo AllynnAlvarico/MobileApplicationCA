@@ -81,7 +81,7 @@ public class FilamentApi {
             body.put("brand", sioi.getBrand());
             body.put("material", sioi.getMaterial());
             body.put("type", sioi.getType());
-            body.put("weight", sioi.getWeight()); // this is in grams
+            body.put("weight", sioi.getWeight());
             body.put("colour", sioi.getColor());
             body.put("status", sioi.getStatus());
         } catch (JSONException e) {
@@ -125,6 +125,7 @@ public class FilamentApi {
                         } catch (JSONException e) {
                             System.out.println("FilamentApi -> updateStockStatus: Update succeeded, but could not read the response");
                         }
+                        onUpdated.onResponse(response);
                     }
                 },
                 stockErrorListener("Update")
@@ -149,7 +150,12 @@ public class FilamentApi {
         requestQueue.add(request);
     }
 
-    public void deleteStock(final String idToken, final String stockId) {
+    public void deleteStock(
+            final String idToken,
+            final String stockId,
+            Response.Listener<String> onDeleted,
+            Response.ErrorListener onError
+    ) {
         String url = STOCK_URL + "/" +stockId;
 
         StringRequest request = new StringRequest(
@@ -159,6 +165,9 @@ public class FilamentApi {
                     @Override
                     public void onResponse(String response) {
                         System.out.println("FilamentApi -> deleteStock: Delete succeeded for " + stockId);
+                        System.out.println("Deleting UI data from recycler");
+                        onDeleted.onResponse(response);
+                        System.out.println("UI Refreshed");
                     }
                 },
                 stockErrorListener("Delete")

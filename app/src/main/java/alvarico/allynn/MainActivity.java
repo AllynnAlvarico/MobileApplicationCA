@@ -36,12 +36,14 @@ import alvarico.allynn.entity.enums.abs.ABSVariant;
 import alvarico.allynn.entity.enums.pla.PLAVariant;
 import alvarico.allynn.entity.enums.tpu.TPUVariant;
 import alvarico.allynn.listener.OnEditClickListener;
+import alvarico.allynn.listener.OnDeleteClickListener;
 
 public class MainActivity extends AppCompatActivity {
 
     private EditText editTextEmail;
     private EditText editTextPassword;
     private Button btnSignIn;
+    private Button btnDelete;
     private FirebaseAuth auth;
 
     private String email;
@@ -62,7 +64,6 @@ public class MainActivity extends AppCompatActivity {
 
         componentInit();
         System.out.println(signInButton(btnSignIn));
-
     }
 
     public void appInitialise(){
@@ -85,6 +86,8 @@ public class MainActivity extends AppCompatActivity {
         this.editTextPassword = findViewById(R.id.txtPassword);
         this.btnSignIn = findViewById(R.id.btnSignIn);
 
+        // Delete belongs to a stock row, so StockAdapter finds the button.
+//        this.btnDelete = findViewById(R.id.btnDeleteStock);
     }
 
     public void signIn(){
@@ -98,8 +101,9 @@ public class MainActivity extends AppCompatActivity {
 
         System.out.println("Enter line 51");
 
-        System.out.println("Email: " + email);
-        System.out.println("Password: " + password);
+        // Keep these old debug lines for reference without printing credentials.
+//        System.out.println("Email: " + email);
+//        System.out.println("Password: " + password);
 
         System.out.println("Task Block Line Code");
 
@@ -174,6 +178,7 @@ public class MainActivity extends AppCompatActivity {
 //                        api.updateStockStatus(idToken, "Xs9puyzcwnr4zIcgEFty", "AVAILABLE");
 //                        api.fetchStock(idToken);
 //                        addStockItem(idToken, "Elegoo", PLAVariant.GLOW, 1000, "Blue", Status.AVAILABLE);
+                        setupAddButton(idToken);
                         getStockItems(idToken);
                     }
                 });
@@ -195,12 +200,21 @@ public class MainActivity extends AppCompatActivity {
 //                            + item.getStatus());
 //                }
 //                recyclerStock.setAdapter(new StockAdapter(fetchedItems));
-                StockAdapter adapter = new StockAdapter(fetchedItems, new OnEditClickListener() {
+                StockAdapter adapter = new StockAdapter(
+                        fetchedItems,
+                        new OnEditClickListener() {
                             @Override
                             public void onEditClick(StockItem item) {
                                 System.out.println("MainActivity -> onEditClick: Line 200");
                                 editStockItem(idToken, item);
 //                                toast("Edit received: " + item.getName()).show();
+                            }
+                        },
+                        new OnDeleteClickListener() {
+                            @Override
+                            public void onDeleteClick(StockItem item) {
+                                // Delete the tapped row with one press.
+                                deleteStockItem(idToken, item);
                             }
                         }
                 );
@@ -246,7 +260,23 @@ public class MainActivity extends AppCompatActivity {
         );
     }
 
+    private void setupAddButton(final String idToken) {
+        Button btnAdd = findViewById(R.id.btnAdd);
 
+        btnAdd.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                addStockItem(
+                        idToken,
+                        "Bambu",
+                        ABSVariant.STANDARD,
+                        1000, // grams
+                        "Green",
+                        Status.AVAILABLE
+                );
+            }
+        });
+    }
 
     public void addStockItem(String idToken, String brand, FilamentVariant variant, int weight, String color, Status status){
         System.out.println("Adding Data");
@@ -258,6 +288,26 @@ public class MainActivity extends AppCompatActivity {
                 getStockItems(idToken);
             }
         });
+    }
+
+    private void deleteStockItem(final String idToken, StockItem item) {
+        System.out.println("MainActivity -> deleteStockItem: Clicked ");
+        api.deleteStock(idToken, item.getId(),
+                new Response.Listener<String>() {
+                    @Override
+                    public void onResponse(String response) {
+                        System.out.println("MainActivity -> deleteStockItem -> onResponse: Clicked");
+                        getStockItems(idToken);
+                        System.out.println("Deleted Success!");
+                    }
+                },
+                new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+                        toast("Could not delete stock item.").show();
+                    }
+                }
+        );
     }
 
     public Toast toast(String message){

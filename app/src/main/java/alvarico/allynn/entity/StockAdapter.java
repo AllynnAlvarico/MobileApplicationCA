@@ -14,15 +14,18 @@ import java.util.List;
 
 import alvarico.allynn.R;
 import alvarico.allynn.listener.OnEditClickListener;
+import alvarico.allynn.listener.OnDeleteClickListener;
 
 public class StockAdapter extends RecyclerView.Adapter<StockAdapter.StockViewHolder> {
 
     private final List<StockItem> items;
     private final OnEditClickListener editClickListener;
+    private final OnDeleteClickListener deleteClickListener;
 
-    public StockAdapter(List<StockItem> items, OnEditClickListener editClickListener) {
+    public StockAdapter(List<StockItem> items, OnEditClickListener editClickListener, OnDeleteClickListener deleteClickListener) {
         this.items = items;
         this.editClickListener = editClickListener;
+        this.deleteClickListener = deleteClickListener;
     }
 
     @NonNull
@@ -48,6 +51,14 @@ public class StockAdapter extends RecyclerView.Adapter<StockAdapter.StockViewHol
                 editClickListener.onEditClick(item);
 //                Toast.makeText(view.getContext(), "Edit tapped: " + item.getName(), Toast.LENGTH_SHORT).show();
             }
+
+        });
+        holder.deleteButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                System.out.println("StockAdapter -> Delete clicked: " + item.getId());
+                deleteClickListener.onDeleteClick(item);
+            }
         });
     }
 
@@ -60,6 +71,7 @@ public class StockAdapter extends RecyclerView.Adapter<StockAdapter.StockViewHol
         public TextView itemName;
         public TextView itemStatus;
         public Button editButton;
+        public Button deleteButton;
 
         public StockViewHolder(View itemView){
             super(itemView);
@@ -67,9 +79,9 @@ public class StockAdapter extends RecyclerView.Adapter<StockAdapter.StockViewHol
             itemName = itemView.findViewById(R.id.txtItemStockName);
             itemStatus = itemView.findViewById(R.id.txtItemStockStatus);
             editButton = itemView.findViewById(R.id.btnEditStock);
+            deleteButton = itemView.findViewById(R.id.btnDeleteStock);
 
         }
 
     }
-
 }
